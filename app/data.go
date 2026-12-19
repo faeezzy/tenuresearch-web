@@ -1,8 +1,9 @@
-package main
+package app
 
 import (
 	"encoding/csv"
 	"fmt"
+	"io"
 	"math/rand"
 	"os"
 	"sort"
@@ -29,7 +30,12 @@ func LoadCustomers(path string) ([]Customer, error) {
 		return nil, err
 	}
 	defer f.Close()
-	rows, err := csv.NewReader(f).ReadAll()
+	return LoadCustomersFrom(f)
+}
+
+// LoadCustomersFrom membaca CSV dari io.Reader (dipakai untuk CSV yang tertanam di program).
+func LoadCustomersFrom(r io.Reader) ([]Customer, error) {
+	rows, err := csv.NewReader(r).ReadAll()
 	if err != nil {
 		return nil, err
 	}
@@ -104,20 +110,4 @@ func GenerateDataset(base []Customer, n int, seed int64) ([]Customer, []int) {
 		}
 	}
 	return out, SortByTenure(out)
-}
-
-// findDataFile mencari CSV di beberapa lokasi umum.
-func findDataFile() string {
-	cands := []string{
-		"data/Telco-Customer-Churn.csv",
-		"data/WA_Fn-UseC_-Telco-Customer-Churn.csv",
-		"Telco-Customer-Churn.csv",
-		"WA_Fn-UseC_-Telco-Customer-Churn.csv",
-	}
-	for _, c := range cands {
-		if _, err := os.Stat(c); err == nil {
-			return c
-		}
-	}
-	return ""
 }

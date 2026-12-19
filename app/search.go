@@ -1,4 +1,4 @@
-package main
+package app
 
 // ============================================================================
 // search.go — inti algoritma: Binary Search (lower bound & upper bound)
