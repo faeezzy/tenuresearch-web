@@ -1,0 +1,49 @@
+{{define "content"}}
+<section class="row" style="align-items:stretch">
+  <div style="flex:1 1 420px;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:8px 4px">
+    <h1 style="font-size:52px;line-height:1.05">Halo,<br><span class="dim">mau cari pelanggan berdasarkan tenure?</span></h1>
+    <p class="muted" style="margin:12px 0 0;font-size:16px;max-width:460px;line-height:1.6">Binary search lower bound dan upper bound pada <span data-fmt="{{.Total}}">{{.Total}}</span> data pelanggan, dibandingkan versi iteratif dan rekursif.</p>
+  </div>
+  <div class="glass card" style="flex:1 1 420px;border-radius:32px;padding:32px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;position:relative;overflow:hidden">
+    <svg width="260" height="260" viewBox="0 0 260 260" style="position:absolute;right:-40px;top:-30px" aria-hidden="true"><circle cx="130" cy="130" r="120" fill="none" stroke="#E4E5E8" stroke-dasharray="2 8"/><circle cx="130" cy="130" r="80" fill="#DBEAFE"/><circle cx="130" cy="130" r="40" fill="#2563EB"/><path d="M115 130h30M130 115v30" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
+    <div style="font-size:30px;font-weight:600;line-height:1.2;letter-spacing:-.02em;max-width:300px;position:relative">Cari rentang tenure, cukup ±<span id="dSteps">13</span> langkah.</div>
+    <a class="btn-pill" style="align-self:flex-start;font-size:15px" href="/cari"><span class="dot" style="width:36px;height:36px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span>Mulai cari</a>
+  </div>
+</section>
+<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+  <div class="glass stat"><div class="lbl">Total pelanggan</div><div class="val" id="sTotal">…</div><div class="sub">baris data</div></div>
+  <div class="glass stat"><div class="lbl">Rentang tenure</div><div class="val" id="sRange">…</div><div class="sub">bulan berlangganan</div></div>
+  <div class="glass stat"><div class="lbl">Pelanggan churn</div><div class="val" id="sChurn">…</div><div class="sub" id="sChurnPct">&nbsp;</div></div>
+  <div class="glass-dark stat"><div class="lbl">Langkah per bound</div><div class="val" id="sSteps">…</div><div class="sub" id="sStepsN">&nbsp;</div></div>
+</section>
+<section class="row">
+  <div class="glass card" style="flex:999 1 560px;min-width:0">
+    <div class="between"><h2>Distribusi tenure</h2><span class="muted small">jumlah pelanggan per kelompok bulan (dihitung dengan binary search)</span></div>
+    <div id="bars" style="display:flex;align-items:flex-end;gap:12px;height:220px;margin-top:24px"></div>
+  </div>
+  <div style="flex:1 1 280px;display:flex;flex-direction:column;gap:12px">
+    {{template "shortcut" dict "href" "/cari" "t" "Cari Pelanggan" "d" "rentang tenure + visualisasi" "i" "search"}}
+    {{template "shortcut" dict "href" "/analisis" "t" "Analisis Running Time" "d" "iteratif vs rekursif" "i" "chart"}}
+    {{template "shortcut" dict "href" "/teori" "t" "Teori" "d" "lower/upper bound, Big-O" "i" "doc"}}
+  </div>
+</section>
+<section class="glass card">
+  <div class="between"><h2>Contoh data</h2><span class="muted small" id="sampleNote"></span></div>
+  <div class="tbl"><table><thead><tr><th>Customer ID</th><th>Tenure</th><th>Kontrak</th><th>Tagihan/bulan</th><th>Churn</th></tr></thead><tbody id="sample"></tbody></table></div>
+</section>
+{{end}}
+{{define "script"}}
+<script>
+(async () => {
+  const s = await api('/api/stats');
+  $('#dSteps').textContent = s.steps; $('#sSteps').textContent = '⌈log₂ n⌉ = ' + s.steps;
+  $('#sStepsN').textContent = 'untuk n = ' + fmt(s.total);
+  $('#sTotal').textContent = fmt(s.total); $('#sRange').textContent = s.minTenure + '–' + s.maxTenure;
+  $('#sChurn').textContent = fmt(s.churn); $('#sChurnPct').textContent = fmt(s.churn / s.total * 100, 1) + '% dari total';
+  const mx = Math.max(...s.bins.map(b => b.count));
+  $('#bars').innerHTML = s.bins.map(b => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;height:100%"><div style="font-size:12px;font-weight:600;color:#334155">${fmt(b.count)}</div><div style="width:100%;border-radius:12px 12px 6px 6px;background:${b.count === mx ? '#2563EB' : 'rgba(37,99,235,.28)'};height:${Math.round(b.count / mx * 150)}px"></div><div class="muted" style="font-size:12px;white-space:nowrap">${b.label}</div></div>`).join('');
+  $('#sampleNote').textContent = `${s.sample.length} dari ${fmt(s.total)} baris · urutan asli file`;
+  $('#sample').innerHTML = s.sample.map(r => `<tr><td class="mono">${esc(r.id)}</td><td>${r.tenure}</td><td>${esc(r.contract)}</td><td>$${fmt(r.monthly, 2)}</td><td>${r.churn ? '<span class="badge-yes">Yes</span>' : 'No'}</td></tr>`).join('');
+})();
+</script>
+{{end}}
