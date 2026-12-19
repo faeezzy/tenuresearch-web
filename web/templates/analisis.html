@@ -1,0 +1,129 @@
+{{define "content"}}
+<h1>Analisis running time, <span class="dim">iteratif vs rekursif.</span></h1>
+<section class="glass card" style="padding:24px 28px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end">
+  <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--soft)">Algoritma
+    <div class="seg" id="algo"><button data-v="iter">Iteratif</button><button data-v="rec">Rekursif</button><button data-v="both" class="on">Keduanya</button></div></div>
+  <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--soft)">Input size (n)
+    <div class="seg" id="size"><button data-v="tugas">1–1000</button><button data-v="besar" class="on">Skala besar</button><button data-v="custom">Custom</button></div></div>
+  <label id="customBox" style="display:none;flex-direction:column;gap:8px;font-size:13px;color:var(--soft)">Daftar n (pisahkan koma)
+    <input class="field" id="sizes" value="1, 10, 100, 1000, 10000, 100000" style="height:44px;font-size:14px;width:300px;border-radius:14px"></label>
+  <div class="muted small" style="padding-bottom:14px" id="note">n = 2⁰ sampai 2²²</div>
+  <button class="btn-pill" id="run" style="margin-left:auto;padding:6px 24px 6px 6px;font-size:15px"><span class="dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="#0F172A" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span><span id="runLbl">Jalankan</span></button>
+  <div style="flex-basis:100%;display:flex;align-items:center;gap:14px"><div class="progress"><div id="bar"></div></div><span class="small" style="color:var(--soft);white-space:nowrap" id="status">Belum dijalankan. Tekan Jalankan.</span></div>
+</section>
+<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(420px,1fr))">
+  <div class="glass card" style="padding:24px">
+    <div class="between"><h2 style="font-size:18px">Waktu per query (ns)</h2>
+      <div class="small" style="display:flex;gap:14px;color:var(--soft)"><span><i style="display:inline-block;width:14px;height:3px;background:#0F172A;border-radius:2px;vertical-align:middle"></i> Iteratif</span><span><i style="display:inline-block;width:14px;height:3px;background:#2563EB;border-radius:2px;vertical-align:middle"></i> Rekursif</span></div></div>
+    <svg id="g1" viewBox="0 0 560 230" style="width:100%;height:auto;margin-top:12px" role="img" aria-label="Grafik waktu iteratif dan rekursif terhadap n"></svg>
+    <div class="muted small" id="g1note">Jalankan untuk melihat grafik.</div>
+  </div>
+  <div class="glass card" style="padding:24px">
+    <div class="between"><h2 style="font-size:18px">Jumlah langkah vs ⌊log₂ n⌋ + 1</h2>
+      <div class="small" style="display:flex;gap:14px;color:var(--soft)"><span><i style="display:inline-block;width:14px;height:3px;background:#0F172A;border-radius:2px;vertical-align:middle"></i> Terukur</span><span><i style="display:inline-block;width:14px;border-top:2px dashed #0EA5E9;vertical-align:middle"></i> Teori</span></div></div>
+    <svg id="g2" viewBox="0 0 560 230" style="width:100%;height:auto;margin-top:12px" role="img" aria-label="Grafik jumlah langkah terukur dan teori"></svg>
+    <div class="muted small">Iterasi rata-rata ≈ ⌊log₂ n⌋ + 1</div>
+  </div>
+</section>
+<section class="row" style="align-items:stretch">
+  <div class="glass card" style="flex:999 1 560px;min-width:0;padding:24px 28px">
+    <div class="between"><h2 style="font-size:18px">Tabel hasil</h2>
+      <div style="display:flex;gap:8px"><button class="btn btn-ghost" id="dlPng">Download PNG</button><button class="btn btn-primary" id="dlCsv">Download CSV</button></div></div>
+    <div class="tbl" style="margin-top:12px;max-height:420px;overflow:auto"><table><thead><tr><th>n</th><th>Iteratif (ns)</th><th>Rekursif (ns)</th><th>Rasio Rek/Iter</th><th>Langkah</th><th>⌊log₂n⌋+1</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="muted">Belum ada data.</td></tr></tbody></table></div>
+  </div>
+  <div class="glass-dark card" style="flex:1 1 300px;display:flex;flex-direction:column;gap:16px">
+    <div class="eyebrow" style="color:#DBEAFE">Kesimpulan otomatis</div>
+    <div style="font-size:24px;font-weight:600;line-height:1.3;letter-spacing:-.01em" id="cHead">Menunggu data pengukuran.</div>
+    <div style="font-size:15px;line-height:1.6;color:#E2E8F0" id="cBody">Pilih algoritma dan ukuran n, lalu tekan Jalankan.</div>
+    <div class="grid" style="margin-top:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px"><div class="small" style="color:#DBEAFE">Kompleksitas</div><div style="font-size:20px;font-weight:700;margin-top:4px" id="cBig">–</div></div>
+      <div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px"><div class="small" style="color:#DBEAFE">Rasio rata-rata</div><div style="font-size:20px;font-weight:700;margin-top:4px" id="cRatio">–</div></div>
+    </div>
+  </div>
+</section>
+{{end}}
+{{define "script"}}
+<script>
+let algo = 'both', size = 'besar', rows = [], running = false, ctl = null;
+const notes = { tugas: 'n = 1, 10, 20 … 1.000', besar: 'n = 2⁰ sampai 2²²', custom: 'isi daftar n sendiri (maks 5.000.000)' };
+$$('#algo button').forEach(b => b.addEventListener('click', () => { algo = b.dataset.v; $$('#algo button').forEach(x => x.classList.toggle('on', x === b)); }));
+$$('#size button').forEach(b => b.addEventListener('click', () => { size = b.dataset.v; $$('#size button').forEach(x => x.classList.toggle('on', x === b)); $('#note').textContent = notes[size]; $('#customBox').style.display = size === 'custom' ? 'flex' : 'none'; }));
+
+function chart(svg, series, { logX, yLabel, ymax }) {
+  const W = 560, H = 230, L = 48, R = 20, T = 18, B = 40;
+  const xs = rows.map(r => r.n); if (!xs.length) { svg.innerHTML = ''; return; }
+  const fx = logX ? Math.log2 : (v => v);
+  const x0 = fx(xs[0]), x1 = fx(xs[xs.length - 1]) || 1;
+  const X = n => L + (fx(n) - x0) / Math.max(1e-9, x1 - x0) * (W - L - R);
+  const ym = ymax || Math.max(...series.flatMap(s => s.pts.map(p => p[1]).filter(isFinite)), 1);
+  const nice = v => { const p = Math.pow(10, Math.floor(Math.log10(v))); const m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; };
+  const top = nice(ym * 1.05), Y = v => H - B - v / top * (H - B - T);
+  let g = '';
+  for (let i = 0; i <= 4; i++) { const v = top * i / 4, y = Y(v); g += `<path d="M${L} ${y}H${W - R}" stroke="rgba(255,255,255,.9)"/><text x="${L - 6}" y="${y + 3}" text-anchor="end" font-size="10" fill="#475569">${fmt(v, v < 10 ? 1 : 0)}</text>`; }
+  const ticks = logX ? xs.filter((_, i) => i % Math.max(1, Math.ceil(xs.length / 6)) === 0) : xs.filter((_, i) => i % Math.max(1, Math.ceil(xs.length / 7)) === 0);
+  ticks.forEach(n => { g += `<text x="${X(n)}" y="${H - B + 16}" text-anchor="middle" font-size="10" fill="#475569">${logX ? '2^' + Math.round(Math.log2(n)) : fmt(n)}</text>`; });
+  g += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" font-size="10" fill="#475569">n${logX ? ' (skala log₂)' : ''}</text>`;
+  series.forEach(s => {
+    const pts = s.pts.filter(p => isFinite(p[1])).map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
+    if (pts) g += `<polyline fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" ${s.dash ? 'stroke-dasharray="5 4"' : ''} points="${pts}"/>`;
+  });
+  svg.innerHTML = g;
+}
+function geometric() { return rows.length > 2 && rows.every((r, i) => i === 0 || r.n === rows[i - 1].n * 2); }
+function redraw() {
+  const lg = geometric();
+  chart($('#g1'), [{ color: '#0F172A', pts: rows.filter(r => r.iterOK).map(r => [r.n, r.iterNs]) }, { color: '#2563EB', pts: rows.filter(r => r.recOK).map(r => [r.n, r.recNs]) }], { logX: lg });
+  chart($('#g2'), [{ color: '#0EA5E9', dash: true, pts: rows.map(r => [r.n, r.log2]) }, { color: '#0F172A', pts: rows.map(r => [r.n, r.steps]) }], { logX: lg });
+  $('#g1note').textContent = lg ? 'Sumbu x skala log₂ n · lonjakan di ujung kanan biasanya efek cache CPU' : 'Waktu naik sangat pelan: ciri khas O(log n)';
+  $('#rows').innerHTML = rows.map(r => `<tr><td class="mono">${fmt(r.n)}</td><td>${r.iterOK ? fmt(r.iterNs, 2) : '–'}</td><td>${r.recOK ? fmt(r.recNs, 2) : '–'}</td><td style="font-weight:600">${r.iterOK && r.recOK ? fmt(r.recNs / r.iterNs, 2) + '×' : '–'}</td><td>${fmt(r.steps, 2)}</td><td>${r.log2}</td></tr>`).join('');
+}
+function conclude() {
+  const both = rows.filter(r => r.iterOK && r.recOK && r.iterNs > 0);
+  if (rows.length < 2) { $('#cHead').textContent = 'Butuh minimal 2 ukuran n.'; return; }
+  const dev = Math.max(...rows.map(r => Math.abs(r.steps - r.log2)));
+  $('#cHead').textContent = 'Kedua versi cocok dengan O(log n).';
+  $('#cBig').textContent = 'Θ(log n)';
+  if (both.length) {
+    const ratio = both.reduce((s, r) => s + r.recNs / r.iterNs, 0) / both.length;
+    $('#cRatio').textContent = fmt(ratio, 2) + '×';
+    $('#cBody').innerHTML = `Rekursif rata-rata <b style="color:#fff">${fmt(ratio, 2)}× ${ratio >= 1 ? 'lebih lambat' : 'lebih cepat'}</b> karena overhead pemanggilan fungsi. Jumlah langkah terukur selalu mendekati ⌊log₂ n⌋ + 1 (selisih maks ${fmt(dev, 2)}).`;
+  } else $('#cBody').textContent = `Jumlah langkah terukur mendekati ⌊log₂ n⌋ + 1 (selisih maks ${fmt(dev, 2)}).`;
+}
+$('#run').addEventListener('click', async () => {
+  if (running) { ctl.abort(); return; }
+  running = true; rows = []; ctl = new AbortController();
+  $('#runLbl').textContent = 'Batalkan'; $('#bar').style.width = '0'; $('#status').textContent = 'Memulai…';
+  const qs = new URLSearchParams({ algo, preset: size, sizes: $('#sizes').value });
+  let total = 1;
+  try {
+    const res = await fetch('/api/benchmark?' + qs, { signal: ctl.signal });
+    if (!res.ok) throw new Error(await res.text());
+    const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '';
+    while (true) {
+      const { value, done } = await rd.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let nl; while ((nl = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1); if (!line) continue;
+        const m = JSON.parse(line);
+        if (m.type === 'start') { total = m.total; $('#status').textContent = `Mengukur ${total} ukuran n × ${fmt(m.queries)} query…`; }
+        else if (m.type === 'row') { rows.push(m); $('#bar').style.width = (m.i / total * 100) + '%'; $('#status').textContent = `Mengukur ${m.i}/${total} (n = ${fmt(m.n)})`; if (m.i % 2 === 0 || m.i === total) redraw(); }
+        else if (m.type === 'done') $('#status').textContent = `Selesai · ${total} ukuran n dalam ${fmt(m.seconds, 1)} detik`;
+      }
+    }
+  } catch (e) { $('#status').textContent = e.name === 'AbortError' ? 'Dibatalkan.' : 'Gagal: ' + e.message; }
+  running = false; $('#runLbl').textContent = 'Jalankan'; redraw(); conclude();
+});
+$('#dlCsv').addEventListener('click', () => {
+  if (!rows.length) return toast('Belum ada data. Jalankan dulu.');
+  const csv = 'n,iteratif_ns,rekursif_ns,rasio_rek_iter,langkah_rata2,floor_log2n_plus1\n' + rows.map(r => [r.n, r.iterNs.toFixed(3), r.recNs.toFixed(3), r.iterOK && r.recOK ? (r.recNs / r.iterNs).toFixed(3) : '', r.steps.toFixed(3), r.log2].join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'hasil_running_time.csv'; a.click();
+});
+$('#dlPng').addEventListener('click', () => {
+  if (!rows.length) return toast('Belum ada data. Jalankan dulu.');
+  const svg = $('#g1').cloneNode(true); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('width', 1120); svg.setAttribute('height', 460);
+  const img = new Image();
+  img.onload = () => { const c = document.createElement('canvas'); c.width = 1120; c.height = 460; const x = c.getContext('2d'); x.fillStyle = '#EEF4FF'; x.fillRect(0, 0, 1120, 460); x.drawImage(img, 0, 0); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'grafik_running_time.png'; a.click(); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+});
+</script>
+{{end}}

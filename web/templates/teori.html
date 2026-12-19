@@ -1,0 +1,56 @@
+{{define "content"}}
+<h1>Teori, <span class="dim">kenapa bisa secepat ini.</span></h1>
+<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+  <div class="glass card" style="padding:26px;display:flex;flex-direction:column;gap:10px"><div class="eyebrow">Lower bound</div><div style="font-size:20px;font-weight:600;line-height:1.35">Indeks pertama dengan tenure ≥ min</div><div style="font-size:14px;color:var(--soft);line-height:1.6">Titik awal rentang. Untuk min = 12 hasilnya indeks <b id="tLo">…</b>.</div></div>
+  <div class="glass card" style="padding:26px;display:flex;flex-direction:column;gap:10px"><div class="eyebrow">Upper bound</div><div style="font-size:20px;font-weight:600;line-height:1.35">Indeks pertama dengan tenure &gt; max</div><div style="font-size:14px;color:var(--soft);line-height:1.6">Titik akhir rentang (eksklusif). Untuk max = 24 hasilnya indeks <b id="tHi">…</b>.</div></div>
+  <div class="glass-dark card" style="padding:26px;display:flex;flex-direction:column;gap:10px"><div class="eyebrow" style="color:#DBEAFE">Jumlah hasil</div><div class="mono" style="font-size:26px;font-weight:700">upper − lower</div><div style="font-size:14px;color:#E2E8F0;line-height:1.6" id="tCnt">…</div></div>
+</section>
+<section class="row">
+  <div class="glass card" style="flex:1 1 440px;min-width:0;padding:26px"><h2 style="font-size:18px">Kompleksitas</h2>
+    <div class="tbl" style="margin-top:12px"><table style="min-width:380px"><thead><tr><th>Kasus</th><th>Iteratif</th><th>Rekursif</th></tr></thead><tbody>
+      <tr><td>Waktu terbaik</td><td>Θ(log n)</td><td>Θ(log n)</td></tr><tr><td>Waktu rata-rata</td><td>Θ(log n)</td><td>Θ(log n)</td></tr><tr><td>Waktu terburuk</td><td>Θ(log n)</td><td>Θ(log n)</td></tr>
+      <tr><td>Memori tambahan</td><td style="font-weight:600">O(1)</td><td style="font-weight:600">O(log n) stack</td></tr></tbody></table></div>
+    <div class="muted small" style="margin-top:12px;line-height:1.6">Versi lower/upper bound tidak berhenti lebih awal saat ketemu, jadi kasus terbaik pun tetap log n.</div></div>
+  <div class="glass card" style="flex:1 1 440px;min-width:0;padding:26px;display:flex;flex-direction:column;gap:14px"><h2 style="font-size:18px">Relasi rekurens</h2>
+    <div class="tile mono" style="border-radius:18px;padding:18px;font-size:16px;line-height:1.9">T(n) = T(n/2) + c<br>T(1) = c<br><span style="color:var(--blue-d)">⇒ T(n) = c·(⌊log₂ n⌋ + 1) = Θ(log n)</span></div>
+    <div style="font-size:14px;color:var(--soft);line-height:1.6">Setiap langkah membuang separuh data. Dari <span data-fmt="{{.Total}}">{{.Total}}</span> data, setelah <span id="tSteps">13</span> kali dibelah tinggal 1.</div>
+    <div style="display:flex;gap:6px;align-items:flex-end;height:40px" aria-hidden="true"><div style="flex:1;height:100%;background:#0F172A;border-radius:6px"></div><div style="flex:1;height:80%;background:#3A3B40;border-radius:6px"></div><div style="flex:1;height:60%;background:#6B6E75;border-radius:6px"></div><div style="flex:1;height:42%;background:#9EA0A6;border-radius:6px"></div><div style="flex:1;height:28%;background:#C4C6CB;border-radius:6px"></div><div style="flex:1;height:16%;background:#DCDDE0;border-radius:6px"></div></div></div>
+</section>
+<section class="glass card" style="padding:26px">
+  <div class="between"><h2 style="font-size:18px">Pseudocode lower bound</h2><div class="seg" id="tabs"><button data-v="0" class="on">Iteratif</button><button data-v="1">Rekursif</button></div></div>
+  <pre class="code" id="code"></pre>
+</section>
+{{end}}
+{{define "script"}}
+<script>
+const codes = [
+`function LOWER_BOUND(A, key):
+    low  ← 0
+    high ← length(A)
+    while low < high:
+        mid ← low + (high − low) / 2
+        if A[mid].tenure < key:
+            low ← mid + 1
+        else:
+            high ← mid
+    return low`,
+`function LOWER_BOUND_REK(A, key, low, high):
+    if low ≥ high:
+        return low
+    mid ← low + (high − low) / 2
+    if A[mid].tenure < key:
+        return LOWER_BOUND_REK(A, key, mid + 1, high)
+    else:
+        return LOWER_BOUND_REK(A, key, low, mid)
+
+// upper bound sama, hanya kondisinya:  A[mid].tenure ≤ key`];
+$('#code').textContent = codes[0];
+$$('#tabs button').forEach(b => b.addEventListener('click', () => { $$('#tabs button').forEach(x => x.classList.toggle('on', x === b)); $('#code').textContent = codes[+b.dataset.v]; }));
+(async () => {
+  const r = await api('/api/search?min=12&max=24&per=1');
+  $('#tLo').textContent = r.lower; $('#tHi').textContent = r.upper;
+  $('#tCnt').textContent = `${r.upper} − ${r.lower} = ${fmt(r.count)} pelanggan, tanpa menyisir satu per satu.`;
+  api('/api/stats').then(s => $('#tSteps').textContent = s.steps);
+})();
+</script>
+{{end}}
