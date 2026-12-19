@@ -38,12 +38,14 @@
   const s = await api('/api/stats');
   $('#dSteps').textContent = s.steps; $('#sSteps').textContent = '⌈log₂ n⌉ = ' + s.steps;
   $('#sStepsN').textContent = 'untuk n = ' + fmt(s.total);
-  $('#sTotal').textContent = fmt(s.total); $('#sRange').textContent = s.minTenure + '–' + s.maxTenure;
-  $('#sChurn').textContent = fmt(s.churn); $('#sChurnPct').textContent = fmt(s.churn / s.total * 100, 1) + '% dari total';
+  TS.count($('#sTotal'), s.total, v => fmt(Math.round(v))); $('#sRange').textContent = s.minTenure + '–' + s.maxTenure;
+  TS.count($('#sChurn'), s.churn, v => fmt(Math.round(v))); $('#sChurnPct').textContent = fmt(s.churn / s.total * 100, 1) + '% dari total';
   const mx = Math.max(...s.bins.map(b => b.count));
   $('#bars').innerHTML = s.bins.map(b => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;height:100%"><div style="font-size:12px;font-weight:600;color:#334155">${fmt(b.count)}</div><div style="width:100%;border-radius:12px 12px 6px 6px;background:${b.count === mx ? '#2563EB' : 'rgba(37,99,235,.28)'};height:${Math.round(b.count / mx * 150)}px"></div><div class="muted" style="font-size:12px;white-space:nowrap">${b.label}</div></div>`).join('');
+  TS.enter($$('#bars > div > div:nth-child(2)'), { y: 0, scaleY: 0, origin: '50% 100%' });
   $('#sampleNote').textContent = `${s.sample.length} dari ${fmt(s.total)} baris · urutan asli file`;
   $('#sample').innerHTML = s.sample.map(r => `<tr><td class="mono">${esc(r.id)}</td><td>${r.tenure}</td><td>${esc(r.contract)}</td><td>$${fmt(r.monthly, 2)}</td><td>${r.churn ? '<span class="badge-yes">Yes</span>' : 'No'}</td></tr>`).join('');
+  TS.enter($$('#sample tr'));
 })();
 </script>
 {{end}}
