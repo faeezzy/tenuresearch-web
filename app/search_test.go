@@ -1,4 +1,4 @@
-package main
+package app
 
 import (
 	"math/rand"
@@ -44,7 +44,7 @@ func TestBoundsMatchLinear(t *testing.T) {
 
 // Benchmark bawaan Go: go test -bench . -benchmem
 func BenchmarkRange(b *testing.B) {
-	base, _ := LoadCustomers("data/Telco-Customer-Churn.csv")
+	base, _ := LoadCustomers("data/Telco-Customer-Churn.csv") // go test jalan di folder app/
 	_, keys := GenerateDataset(base, 1000000, 1)
 	b.Run("Iteratif", func(b *testing.B) {
 		for i := 0; i < b.N; i++ {

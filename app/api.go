@@ -1,4 +1,4 @@
-package main
+package app
 
 import (
 	"encoding/csv"
@@ -78,7 +78,7 @@ func (a *App) handleStats(w http.ResponseWriter, r *http.Request) {
 		"steps":     bits.Len(uint(n)), // floor(log2 n) + 1
 		"bins":      bins,
 		"sample":    sample,
-		"file":      a.path,
+		"file":      a.source,
 	})
 }
 
