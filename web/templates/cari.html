@@ -83,7 +83,7 @@ async function run(p = 1) {
   const qs = new URLSearchParams({ min: mn, max: mx, algo, page: p, per: 10, q: $('#q').value });
   try { last = await api('/api/search?' + qs); } catch (e) { toast('Gagal: ' + e.message); return; }
   const r = last;
-  $('#rCount').textContent = fmt(r.count);
+  TS.count($('#rCount'), r.count, v => fmt(Math.round(v)), 0.7);
   $('#rSub').textContent = `tenure ${r.min}–${r.max} bulan · ${fmt(r.churn)} churn`;
   const ns = algo === 'rec' ? r.recNs : r.iterNs;
   $('#rNs').textContent = fmt(ns, 1) + ' ns';
@@ -92,6 +92,7 @@ async function run(p = 1) {
   $('#vEnd').textContent = fmt(r.n);
   $('#tNote').textContent = `Menampilkan ${r.rows.length} dari ${fmt(r.filtered)} pelanggan`;
   $('#rows').innerHTML = r.rows.map(x => `<tr><td class="mono muted">${x.index}</td><td class="mono">${esc(x.id)}</td><td>${x.tenure}</td><td>${esc(x.contract)}</td><td>$${fmt(x.monthly, 2)}</td><td>${x.churn ? '<span class="badge-yes">Yes</span>' : 'No'}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Tidak ada pelanggan yang cocok.</td></tr>';
+  TS.enter($$('#rows tr'), { y: 10 });
   $('#export').href = '/api/export.csv?' + new URLSearchParams({ min: mn, max: mx, q: $('#q').value });
   drawPager(); step = 0; drawStep();
 }

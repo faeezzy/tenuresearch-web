@@ -13,3 +13,6 @@ function toast(msg) {
 }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 document.addEventListener('DOMContentLoaded', () => $$('[data-fmt]').forEach(e => e.textContent = fmt(e.dataset.fmt)));
+
+// Stub: dipakai kalau animasi mati (reduced motion / GSAP gagal). motion.js menimpa ini.
+window.TS = { enter() {}, count(el, to, f = v => Math.round(v)) { el.textContent = f(to); }, refresh() {} };
