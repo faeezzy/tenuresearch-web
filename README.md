@@ -30,7 +30,7 @@ Butuh Go 1.22+.
 `/api/benchmark?algo=iter|rec|both&preset=tugas|besar|custom&sizes=1,10,100` (stream NDJSON).
 
 ## Struktur
-`app/` berisi semua kode: `search.go` algoritma · `data.go` baca CSV · `bench.go` pengukuran waktu · `api.go` endpoint · `server.go` rakit handler · `web/` halaman, CSS, JS · `data/` CSV (tertanam). `main.go` server lokal, `api/index.go` fungsi Vercel.
+`app/` berisi semua kode: `search.go` algoritma · `data.go` baca CSV · `bench.go` pengukuran waktu · `api.go` endpoint · `server.go` rakit handler · `web/` halaman, CSS, JS · `data/` CSV (tertanam). `main.go` server (lokal dan Vercel).
 `api.go` endpoint · `main.go` server · `web/templates` halaman · `web/static` CSS & JS · `data/` CSV
 
 ## Deploy ke Vercel (auto-update setiap push)
@@ -38,6 +38,6 @@ Butuh Go 1.22+.
 2. Di vercel.com: **Add New → Project**, pilih repo itu, Framework Preset **Other**, klik **Deploy**.
 3. Setelah itu setiap `git push` ke branch `main` otomatis dideploy ulang.
 
-`vercel.json` mengarahkan semua URL ke fungsi Go `api/index.go`, yang memakai handler sama dengan server lokal (`app/`).
+Vercel mendeteksi `main.go` sebagai server Go (tanpa `vercel.json`) dan memberi port lewat env `PORT`, yang dibaca `main.go`.
 CSV dan file web sudah tertanam di program, jadi tidak ada file lain yang perlu diunggah.
 Catatan: benchmark di Vercel jalan di CPU bersama, jadi angka nanodetiknya lebih berisik daripada di laptop sendiri.
