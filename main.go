@@ -6,7 +6,7 @@ package main
 //
 // Jalankan :  go run .              lalu buka http://localhost:8080
 //             go run . -port 9000   kalau port 8080 sudah dipakai
-// Di Vercel, handler yang sama dipakai lewat api/index.go.
+// Di Vercel: terdeteksi otomatis sebagai server Go, port dibaca dari env PORT.
 // ============================================================================
 
 import (
@@ -31,6 +31,9 @@ func main() {
 		log.Fatal(err)
 	}
 	addr := fmt.Sprintf("localhost:%d", *port)
+	if p := os.Getenv("PORT"); p != "" { // di Vercel/hosting lain: port dari environment, buka ke semua alamat
+		addr = ":" + p
+	}
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Port %d sudah dipakai. Coba: go run . -port %d\n", *port, *port+1)
