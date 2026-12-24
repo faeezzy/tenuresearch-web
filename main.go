@@ -1,11 +1,13 @@
 package main
 
 // ============================================================================
-// TenureSearch versi web (server lokal)
+// TenureSearch: versi web (default) dan versi terminal (-terminal)
 // Tugas Besar Analisis Kompleksitas Algoritma, Topik 27
 //
 // Jalankan :  go run .              lalu buka http://localhost:8080
 //             go run . -port 9000   kalau port 8080 sudah dipakai
+//             go run . -terminal    menu di terminal, tanpa browser
+//             go run . -auto        benchmark laporan (tambah -large untuk skala besar)
 // Di Vercel: terdeteksi otomatis sebagai server Go, port dibaca dari env PORT.
 // ============================================================================
 
@@ -24,11 +26,22 @@ import (
 func main() {
 	port := flag.Int("port", 8080, "port web lokal")
 	dataPath := flag.String("data", "", "CSV Telco Customer Churn lain (opsional, default: CSV tertanam)")
+	terminal := flag.Bool("terminal", false, "jalankan menu di terminal, tanpa server web")
+	auto := flag.Bool("auto", false, "jalankan benchmark laporan di terminal, hasil disimpan ke output/")
+	large := flag.Bool("large", false, "dengan -auto: pakai n = 2^0 ... 2^22")
 	flag.Parse()
 
 	h, a, err := app.New(*dataPath)
 	if err != nil {
 		log.Fatal(err)
+	}
+	if *auto {
+		a.AutoBenchmark(*large)
+		return
+	}
+	if *terminal {
+		a.RunTerminal()
+		return
 	}
 	addr := fmt.Sprintf("localhost:%d", *port)
 	if p := os.Getenv("PORT"); p != "" { // di Vercel/hosting lain: port dari environment, buka ke semua alamat

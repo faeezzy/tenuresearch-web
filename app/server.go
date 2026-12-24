@@ -1,7 +1,7 @@
 package app
 
 // server.go: merakit semua halaman + API menjadi satu http.Handler.
-// Handler yang sama dipakai oleh server lokal (main.go) dan fungsi Vercel (api/index.go).
+// Handler yang sama dipakai oleh main.go, baik saat jalan lokal maupun di Vercel.
 
 import (
 	"embed"
