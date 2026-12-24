@@ -1,6 +1,6 @@
-# TenureSearch (web)
+# TenureSearch
 
-Web lokal untuk Tugas Besar Analisis Kompleksitas Algoritma, topik 27:
+Aplikasi web dan terminal untuk Tugas Besar Analisis Kompleksitas Algoritma, topik 27:
 **Binary Search (lower bound & upper bound), iteratif vs rekursif**, pada dataset
 Telco Customer Churn (7.043 pelanggan, kunci pencarian = `tenure`).
 
@@ -11,7 +11,10 @@ Grafik digambar langsung di browser (SVG), jadi tidak butuh internet selain font
 ```bash
 go run .                 # lalu buka http://localhost:8080
 go run . -port 9000      # kalau port 8080 dipakai
-go test .                # uji kebenaran binary search vs pencarian linear
+go run . -terminal       # versi terminal (menu teks), tanpa browser
+go run . -auto           # benchmark laporan n = 1, 10, 20, ..., 1000 (hasil ke output/)
+go run . -auto -large    # benchmark laporan n = 2^0 ... 2^22
+go test ./...            # uji kebenaran binary search vs pencarian linear
 ```
 Butuh Go 1.22+.
 
@@ -30,8 +33,22 @@ Butuh Go 1.22+.
 `/api/benchmark?algo=iter|rec|both&preset=tugas|besar|custom&sizes=1,10,100` (stream NDJSON).
 
 ## Struktur
-`app/` berisi semua kode: `search.go` algoritma · `data.go` baca CSV · `bench.go` pengukuran waktu · `api.go` endpoint · `server.go` rakit handler · `web/` halaman, CSS, JS · `data/` CSV (tertanam). `main.go` server (lokal dan Vercel).
-`api.go` endpoint · `main.go` server · `web/templates` halaman · `web/static` CSS & JS · `data/` CSV
+| Lokasi | Isi |
+|---|---|
+| `main.go` | Titik masuk: server web (lokal dan Vercel) atau mode terminal |
+| `app/search.go` | Algoritma lower/upper bound, iteratif dan rekursif |
+| `app/search_test.go` | Uji kebenaran terhadap pencarian linear |
+| `app/data.go` | Baca CSV, urutkan per tenure, bangkitkan data uji ukuran n |
+| `app/bench.go` | Pengukuran waktu, tabel, regresi, grafik ASCII, ekspor CSV/SVG |
+| `app/terminal.go` | Menu versi terminal |
+| `app/api.go`, `app/server.go` | Endpoint JSON dan perakitan server web |
+| `app/web/` | Halaman HTML, CSS, JavaScript |
+| `app/data/` | CSV Telco Customer Churn (tertanam di program) |
+| `hasil/` | Data running time yang dipakai di laporan |
+
+Angka di laporan berasal dari `go run . -auto` (200.000 query berbeda, 9 ulangan per n).
+Halaman Analisis di web memakai pengaturan lebih ringan (20.000 query diputar 10 kali, 3–5 ulangan)
+supaya cepat selesai, jadi angkanya tidak akan sama persis.
 
 ## Deploy ke Vercel (auto-update setiap push)
 1. Push folder ini ke repo GitHub.
